@@ -14,6 +14,12 @@ public class EndScreen : MonoBehaviour
     public TMP_Text winCoinsText;      // total coins
     public GameObject nextLevelButton; // hidden on the last level
 
+    [Header("Final ending screen (after Level 4)")]
+    public GameObject endingPanel;
+    public TMP_Text endingTimeText;
+    public TMP_Text endingCoinsText;
+    public int finalLevel = 4;
+
     [Header("Lose screen")]
     public GameObject losePanel;
     public TMP_Text loseFiresText;     // fires still burning
@@ -25,6 +31,7 @@ public class EndScreen : MonoBehaviour
     {
         winPanel.SetActive(false);
         losePanel.SetActive(false);
+        if (endingPanel != null) endingPanel.SetActive(false);
     }
 
     void Update()
@@ -35,7 +42,16 @@ public class EndScreen : MonoBehaviour
 
         if (GameState.won)
         {
-            bool lastLevel = GameState.levelNumber == 3;
+            bool lastLevel = GameState.levelNumber == finalLevel;
+
+            // the last level shows the ending screen instead of the normal win screen
+            if (lastLevel && endingPanel != null)
+            {
+                endingTimeText.text = GameState.timeTaken.ToString("0.0") + "s";
+                endingCoinsText.text = GameState.coins.ToString();
+                endingPanel.SetActive(true);
+                return;
+            }
 
             if (lastLevel) winTitleText.text = "YOU WIN!";
             else winTitleText.text = "LEVEL COMPLETE!";
@@ -63,6 +79,12 @@ public class EndScreen : MonoBehaviour
     public void Restart()
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
+
+    // Play Again button on the ending screen: On Click -> EndScreen.PlayFromStart
+    public void PlayFromStart()
+    {
+        SceneManager.LoadScene("Level 1");
     }
 
     // Main Menu buttons: On Click -> EndScreen.GoToMainMenu

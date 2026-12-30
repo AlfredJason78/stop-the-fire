@@ -20,6 +20,11 @@ public class WaterSprayer : MonoBehaviour
     [Header("Spray sound")]
     public AudioSource sprayAudio;
 
+    [Header("Water drops and splash (particle systems)")]
+    public ParticleSystem drops;   // little drops that fly out of the nozzle and fall
+    public ParticleSystem splash;  // splash where the water hits a fire
+    public float waterFall = 0.006f; // how much the stream bends down at the far end
+
     [HideInInspector] public bool isSpraying;                      // set by PlayerMovement (Space)
     [HideInInspector] public Vector2 aimDirection = Vector2.right; // set by PlayerMovement (W/S)
 
@@ -29,6 +34,7 @@ public class WaterSprayer : MonoBehaviour
     float backOfWater;    // the back of the water (moves forward after Space is let go)
     Vector2 lastStart;    // where the water was coming from when Space was let go
     Vector2 lastDirection;
+    bool hitSomething;    // true when the water is stopped by a fire
 
     void Start()
     {
@@ -76,6 +82,7 @@ public class WaterSprayer : MonoBehaviour
         if (frontOfWater <= 0)
         {
             waterLine.enabled = false;
+            StopParticles();
             return;
         }
         waterLine.enabled = true;
@@ -85,6 +92,7 @@ public class WaterSprayer : MonoBehaviour
 
         // the water stops where it hits a fire (and puts it out)
         frontOfWater = HitFires(start, direction, frontOfWater);
+        UpdateParticles(start, direction);
 
         // DRAW THE WATER: place each point of the line along the stream
         for (int i = 0; i <= points; i++)
@@ -92,6 +100,7 @@ public class WaterSprayer : MonoBehaviour
             float distance = Mathf.Lerp(backOfWater, frontOfWater, (float)i / points);
             Vector2 point = start + direction * distance;
             point.y += Mathf.Sin(Time.time * 28f - distance * 3f) * 0.02f; // small wobble so it looks like flowing water
+            point.y -= waterFall * distance * distance;                     // the stream bends down a little, like real water
             waterLine.SetPosition(i, point);
         }
     }
@@ -101,6 +110,7 @@ public class WaterSprayer : MonoBehaviour
     {
         float radius = waterWidth * 0.7f;
         RaycastHit2D[] hits = Physics2D.CircleCastAll(start, radius, direction, length);
+        hitSomething = false;
 
         foreach (RaycastHit2D hit in hits)
         {
@@ -111,8 +121,35 @@ public class WaterSprayer : MonoBehaviour
             {
                 fire.HitWithWater();
             }
+            hitSomething = true;
             return hit.distance; // the water stops here
         }
         return length; // nothing hit: the water reaches its full length
+    }
+
+    // drops fly out of the nozzle while spraying, and a splash plays where the water hits a fire
+    void UpdateParticles(Vector2 start, Vector2 direction)
+    {
+        if (drops != null)
+        {
+            drops.transform.position = start;
+            drops.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+            var emission = drops.emission;
+            emission.enabled = isSpraying;
+        }
+        if (splash != null)
+        {
+            Vector2 end = start + direction * frontOfWater;
+            end.y -= waterFall * frontOfWater * frontOfWater;
+            splash.transform.position = end;
+            var emission = splash.emission;
+            emission.enabled = isSpraying && hitSomething;
+        }
+    }
+
+    void StopParticles()
+    {
+        if (drops != null) { var e = drops.emission; e.enabled = false; }
+        if (splash != null) { var e = splash.emission; e.enabled = false; }
     }
 }

@@ -2,13 +2,15 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// MEMBER A - Main menu
 // Put this on the "Main Menu" object in the Main Menu scene.
 // The buttons are made by hand on a Canvas. Each button's On Click calls one of the functions below.
 public class MainMenu : MonoBehaviour
 {
     // drag the Level 1, Level 2 and Level 3 buttons here, in that order
     public Button[] levelButtons;
+
+    // the lock icon on each level button, in the same order (shown while that level is locked)
+    public GameObject[] lockIcons;
 
     void Start()
     {
@@ -19,7 +21,9 @@ public class MainMenu : MonoBehaviour
         for (int i = 0; i < levelButtons.Length; i++)
         {
             int levelNumber = i + 1;
-            levelButtons[i].interactable = levelNumber <= GameState.levelReached;
+            bool unlocked = levelNumber <= GameState.levelReached;
+            levelButtons[i].interactable = unlocked;
+            if (i < lockIcons.Length && lockIcons[i] != null) lockIcons[i].SetActive(!unlocked);
         }
     }
 

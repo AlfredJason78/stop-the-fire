@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// MEMBER A - Pause menu
 // Put this on the "Pause Menu" object (a Canvas with a pause panel inside it).
 // Save it as a prefab and drag it into Level 1, 2 and 3.
 // Press P or Esc, or the HUD's pause button, to pause.

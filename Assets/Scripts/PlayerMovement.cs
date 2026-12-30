@@ -15,6 +15,7 @@ public class PlayerMovement : MonoBehaviour
 
     Rigidbody2D rb;
     SpriteRenderer spriteRenderer;
+    Animator animator; // plays the Idle (breathing) and Walk (bob and tilt) clips
     float horizontalInput;
     int facing = 1;  // 1 = right, -1 = left
     float aimAngle;  // 0 = straight ahead
@@ -24,6 +25,7 @@ public class PlayerMovement : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
+        animator = GetComponent<Animator>();
         rb.freezeRotation = true;
 
         if (waterSprayer != null)
@@ -39,6 +41,7 @@ public class PlayerMovement : MonoBehaviour
         {
             horizontalInput = 0;
             if (waterSprayer != null) waterSprayer.isSpraying = false;
+            if (animator != null) animator.SetFloat("Speed", 0);
             return;
         }
 
@@ -47,6 +50,9 @@ public class PlayerMovement : MonoBehaviour
         if (horizontalInput < 0) facing = -1;
         if (horizontalInput > 0) facing = 1;
         spriteRenderer.flipX = facing == -1;
+
+        // Speed is 0 when standing (Idle clip) and 1 when walking (Walk clip)
+        if (animator != null) animator.SetFloat("Speed", Mathf.Abs(horizontalInput));
 
         if (waterSprayer == null) return; // no water yet
 
@@ -71,10 +77,17 @@ public class PlayerMovement : MonoBehaviour
     {
         rb.linearVelocity = new Vector2(horizontalInput * moveSpeed, rb.linearVelocity.y);
 
-        // stop the player from walking off the screen
-        float screenEdge = Camera.main.orthographicSize * Camera.main.aspect - 0.5f;
+        // stop the player from walking off the level (the camera follows, so use the level edges)
         Vector2 position = rb.position;
-        position.x = Mathf.Clamp(position.x, -screenEdge, screenEdge);
+        if (CameraFollow.instance != null)
+        {
+            position.x = Mathf.Clamp(position.x, CameraFollow.instance.levelLeft + 0.8f, CameraFollow.instance.levelRight - 0.8f);
+        }
+        else
+        {
+            float screenEdge = Camera.main.orthographicSize * Camera.main.aspect - 0.5f;
+            position.x = Mathf.Clamp(position.x, -screenEdge, screenEdge);
+        }
         rb.position = position;
     }
 }

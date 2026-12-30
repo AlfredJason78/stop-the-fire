@@ -17,6 +17,8 @@ public class Fire : MonoBehaviour
     int reward;         // coins for putting it out
     Vector3 startSize;  // the size it started with
 
+    [HideInInspector] public float lastHitTime; // when the water last touched it (used by SpreadingFire)
+
     void Start()
     {
         if (isBlueFire)
@@ -32,6 +34,7 @@ public class Fire : MonoBehaviour
 
         startHealth = health;
         startSize = transform.localScale;
+        lastHitTime = Time.time;
 
         GameState.firesLeft++; // count this fire as burning
     }
@@ -41,6 +44,7 @@ public class Fire : MonoBehaviour
     {
         // lose 1 health for every second of water
         health -= Time.deltaTime;
+        lastHitTime = Time.time;
 
         // SHRINK: the fire goes from full size (100%) down to 40% as it loses health
         float healthLeft = Mathf.Max(0, health / startHealth); // 1 = full, 0 = none

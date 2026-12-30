@@ -48,9 +48,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   levelTimes:
-  - 25
-  - 35
   - 40
+  - 55
+  - 60
+  - 75
   audioSource: {fileID: 5004}
   fireOutSound: {fileID: 8300000, guid: 66bc2cc60fe20c346b9f5c333252e300, type: 3}
   winSound: {fileID: 8300000, guid: 074c249847c528743b40585539caf4f4, type: 3}

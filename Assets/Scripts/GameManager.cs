@@ -6,8 +6,8 @@ using UnityEngine.SceneManagement;
 // It counts down the time, plays the fire-out sound, and decides if the level is won or lost.
 public class GameManager : MonoBehaviour
 {
-    [Header("Time limit for Level 1, 2 and 3 (seconds)")]
-    public float[] levelTimes = { 25f, 35f, 40f };
+    [Header("Time limit for Level 1, 2, 3 and 4 (seconds)")]
+    public float[] levelTimes = { 40f, 55f, 60f, 75f };
 
     [Header("Sounds")]
     public AudioSource audioSource;

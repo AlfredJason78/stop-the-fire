@@ -1,0 +1,6 @@
+Level 4 assets
+- DeadTree.png: "Dead Tree" by bonzille, CC0, https://opengameart.org/content/dead-tree-2
+- DeadGrassGround.png: built from "Grass/Dead Grass Platformer Tileset" by prowne, CC0,
+  https://opengameart.org/content/grassdead-grass-platformer-tileset
+- Level4Sky.png and Haze.png: made by the team (drawn by script), using the dead tree above for the far silhouettes.
+- UI/LockIcon.png: made by the team (pixel art drawn by script).
