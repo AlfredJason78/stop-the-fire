@@ -29,7 +29,8 @@ public class WaterSprayer : MonoBehaviour
     [HideInInspector] public Vector2 aimDirection = Vector2.right; // set by PlayerMovement (W/S)
 
     LineRenderer waterLine;
-    int points = 24;      // the water line is drawn with this many points
+    int points = 48;      // the water line is drawn with this many points (more = smoother curve)
+    Vector2 smoothDirection = Vector2.right; // the stream turns smoothly instead of jumping when aiming
     float frontOfWater;   // how far the front of the water has travelled
     float backOfWater;    // the back of the water (moves forward after Space is let go)
     Vector2 lastStart;    // where the water was coming from when Space was let go
@@ -40,12 +41,14 @@ public class WaterSprayer : MonoBehaviour
     {
         waterLine = GetComponent<LineRenderer>();
         waterLine.positionCount = points + 1;
+        waterLine.numCapVertices = 6;     // round ends
+        waterLine.numCornerVertices = 4;  // smooth bends
         waterLine.useWorldSpace = true;
 
         // SPRAY SHAPE: narrow at the nozzle, then wider further out
         waterLine.widthCurve = new AnimationCurve(
-            new Keyframe(0f, 0.35f), new Keyframe(0.2f, 0.8f),
-            new Keyframe(0.85f, 1f), new Keyframe(1f, 0.6f));
+            new Keyframe(0f, 0.4f), new Keyframe(0.15f, 0.75f), new Keyframe(0.5f, 0.95f),
+            new Keyframe(0.85f, 1f), new Keyframe(1f, 0.55f));
         waterLine.widthMultiplier = waterWidth;
         waterLine.enabled = false;
     }
@@ -55,13 +58,16 @@ public class WaterSprayer : MonoBehaviour
         // LONGER HOSE: every upgrade bought in the shop adds to the water length
         float maxLength = waterRange + GameState.hoseUpgrade * rangePerUpgrade;
 
+        if (isSpraying && frontOfWater <= 0) smoothDirection = aimDirection;
+
         if (isSpraying)
         {
             // Space held: the water grows out of the nozzle until it reaches maxLength
             backOfWater = 0;
             frontOfWater = Mathf.Min(maxLength, frontOfWater + streamSpeed * Time.deltaTime);
             lastStart = hosePoint.position;
-            lastDirection = aimDirection;
+            smoothDirection = Vector2.Lerp(smoothDirection, aimDirection, 1f - Mathf.Exp(-18f * Time.deltaTime)).normalized;
+            lastDirection = smoothDirection;
         }
         else if (frontOfWater > 0)
         {
@@ -88,7 +94,7 @@ public class WaterSprayer : MonoBehaviour
         waterLine.enabled = true;
 
         Vector2 start = isSpraying ? (Vector2)hosePoint.position : lastStart;
-        Vector2 direction = isSpraying ? aimDirection : lastDirection;
+        Vector2 direction = isSpraying ? smoothDirection : lastDirection;
 
         // the water stops where it hits a fire (and puts it out)
         frontOfWater = HitFires(start, direction, frontOfWater);
@@ -99,7 +105,8 @@ public class WaterSprayer : MonoBehaviour
         {
             float distance = Mathf.Lerp(backOfWater, frontOfWater, (float)i / points);
             Vector2 point = start + direction * distance;
-            point.y += Mathf.Sin(Time.time * 28f - distance * 3f) * 0.02f; // small wobble so it looks like flowing water
+            float wobble = Mathf.Clamp01(distance / 1.5f);                  // no wobble at the nozzle, gentle further out
+            point.y += Mathf.Sin(Time.time * 14f - distance * 2.2f) * 0.012f * wobble; // soft wave so it looks like flowing water
             point.y -= waterFall * distance * distance;                     // the stream bends down a little, like real water
             waterLine.SetPosition(i, point);
         }
