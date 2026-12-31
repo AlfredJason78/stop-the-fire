@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 public class GameManager : MonoBehaviour
 {
     [Header("Time limit for Level 1, 2, 3 and 4 (seconds)")]
-    public float[] levelTimes = { 40f, 55f, 60f, 75f };
+    public float[] levelTimes = { 25f, 35f, 40f, 75f };
 
     [Header("Sounds")]
     public AudioSource audioSource;
